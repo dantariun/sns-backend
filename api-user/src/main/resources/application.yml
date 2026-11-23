@@ -10,6 +10,10 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.MySQL8Dialect
         format_sql: true
+  cloud:
+    aws:
+      region:
+        static: ${AWS_REGION:ap-northeast-2}
   servlet:
     multipart:
       max-file-size: 100MB
@@ -22,6 +26,18 @@ server:
       charset: UTF-8
       enabled: true
       force: true
+
+jwt:
+  secret: ${JWT_SECRET}
+  access-token-expiry: 3600000      # 1시간 (ms)
+  refresh-token-expiry: 1209600000  # 14일 (ms) — 모바일 앱은 재로그인 빈도를 낮춘다
+
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:8081}
+
+sms:
+  code-ttl-seconds: 180             # 인증번호 유효 시간
+  verified-ttl-seconds: 600         # 인증 완료 후 가입까지 허용 시간
 
 springdoc:
   swagger-ui:

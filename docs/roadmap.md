@@ -145,37 +145,47 @@
 
 ---
 
-## Phase 6 — api-user 인증 & 회원 & 팔로우
+## Phase 6 — api-user 인증 & 회원 & 팔로우 ✅
 
-**목표**: 사용자 JWT 인증 + 소셜 프로필 기능 완성
+**목표**: 사용자 JWT 인증 + 소셜 프로필 기능 완성  
+**완료일**: 2026-11-23
 
 ### 6-1. 사용자 인증
-- [ ] 사용자 JWT Provider / Filter (관리자와 분리)
-- [ ] Spring Security Config (사용자 Role)
-- [ ] `POST /auth/sms/send` — SMS 인증 발송
-- [ ] `POST /auth/login` — 로그인
-- [ ] `POST /auth/refresh` — 토큰 재발급
-- [ ] `POST /auth/logout`
-- [ ] `POST /auth/fcm-token` — FCM 토큰 등록
-- [ ] `GET /auth/check/nickname` — 닉네임 중복 확인
+- [x] 사용자 JWT Provider / Filter (관리자와 분리, Refresh 14일)
+- [x] Spring Security Config (사용자 Role)
+- [x] `POST /auth/sms/send` — SMS 인증번호 발송 (발송 인터페이스 + 로컬용 로그 구현)
+- [x] `POST /auth/sms/verify` — 인증번호 확인 (3분 유효, 5회 실패 시 재발송 필요)
+- [x] `POST /auth/signup` — 회원가입 (휴대폰 인증 필수, 가입 즉시 토큰 발급)
+- [x] `POST /auth/login` — 로그인 (탈퇴·정지 차단, 기한 지난 정지는 자동 해제)
+- [x] `POST /auth/refresh` — 토큰 재발급 (Rotation)
+- [x] `POST /auth/logout`
+- [x] `PUT /auth/fcm-token` — FCM 토큰 등록
+- [x] `GET /auth/check/nickname` — 닉네임 중복 확인
 
 ### 6-2. 회원 프로필
-- [ ] `GET /users/me` — 내 프로필
-- [ ] `PUT /users/me` — 프로필 수정
-- [ ] `PUT /users/me/password` — 비밀번호 변경
-- [ ] `DELETE /users/me` — 탈퇴
-- [ ] `GET /users/{memberId}` — 타인 프로필
-- [ ] `GET /users/me/liked-posts` — 좋아요한 게시물
-- [ ] `GET /users/me/bookmarks` — 북마크 목록
-- [ ] `POST /users/{memberId}/block` / `DELETE` — 차단/해제
-- [ ] `POST /users/{memberId}/report` — 신고
+- [x] `GET /users/me` — 내 프로필
+- [x] `PUT /users/me` — 프로필 수정 (보낸 항목만)
+- [x] `PUT /users/me/password` — 비밀번호 변경 (다른 기기 세션 종료)
+- [x] `DELETE /users/me` — 탈퇴 신청 (30일 유예) / `POST /users/me/withdrawal/cancel` — 취소
+- [x] `GET /users/{memberId}` — 타인 프로필 (탈퇴했거나 나를 차단한 회원은 404)
+- [x] `GET /users/me/liked-posts` — 좋아요한 게시물
+- [x] `GET /users/me/bookmarks` — 북마크 목록 (PostBookmark 엔티티 선행 도입)
+- [x] `POST /users/{memberId}/block` / `DELETE` — 차단/해제 (차단 시 양방향 팔로우 해제)
+- [x] `POST /users/{memberId}/report` — 신고 (대기 중 중복 신고 방지)
 
 ### 6-3. 팔로우
 - [x] Follow 엔티티 (Phase 3에서 선행 도입)
-- [ ] `POST /users/{id}/follow` — 팔로우
-- [ ] `DELETE /users/{id}/follow` — 언팔로우
-- [ ] `GET /users/{id}/followers` — 팔로워 목록
-- [ ] `GET /users/{id}/following` — 팔로잉 목록
+- [x] `POST /users/{id}/follow` — 팔로우 (차단 관계·정지 회원 불가)
+- [x] `DELETE /users/{id}/follow` — 언팔로우
+- [x] `GET /users/{id}/followers` — 팔로워 목록 (내가 팔로우 중인지 함께 반환)
+- [x] `GET /users/{id}/following` — 팔로잉 목록
+
+- [x] Flyway `V4` 마이그레이션 (member_refresh_token · sms_verification · member_block · post_bookmark, 닉네임 유니크)
+
+**검증**: api-user를 로컬 MySQL로 띄워 가입부터 탈퇴 취소까지 59개 시나리오 확인 — SMS 인증 실패·잠금, 입력 검증, 토큰 회전, 팔로우·차단 관계 규칙, 좋아요·북마크 목록의 노출 규칙(삭제·블라인드·남의 비공개 글 제외), 정지 기한 자동 해제
+
+**작업 중 발견·수정**
+- api-user가 AWS 리전을 찾지 못해 기동에 실패하던 문제 (Phase 1부터 잠재) → 리전 기본값 지정
 
 ---
 

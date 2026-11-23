@@ -82,6 +82,11 @@ public class Member extends BaseTimeEntity {
         this.suspendedUntil = until;
     }
 
+    /** 기한이 지난 정지는 자동으로 풀린 것으로 본다 */
+    public boolean isSuspensionExpired() {
+        return isSuspended() && suspendedUntil != null && LocalDateTime.now().isAfter(suspendedUntil);
+    }
+
     public void releaseSuspension() {
         this.status = MemberStatus.ACTIVE;
         this.suspendedUntil = null;

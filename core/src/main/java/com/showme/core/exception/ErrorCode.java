@@ -32,6 +32,13 @@ public enum ErrorCode {
     CANNOT_FOLLOW_SELF(HttpStatus.BAD_REQUEST, "자기 자신을 팔로우할 수 없습니다."),
     ALREADY_FOLLOWING(HttpStatus.CONFLICT, "이미 팔로우한 회원입니다."),
     NOT_FOLLOWING(HttpStatus.BAD_REQUEST, "팔로우하지 않은 회원입니다."),
+    NOT_BLOCKED(HttpStatus.BAD_REQUEST, "차단하지 않은 회원입니다."),
+    BLOCKED_RELATION(HttpStatus.FORBIDDEN, "차단 관계인 회원입니다."),
+    DUPLICATE_PHONE(HttpStatus.CONFLICT, "이미 가입된 휴대폰 번호입니다."),
+    SAME_PASSWORD(HttpStatus.BAD_REQUEST, "현재 비밀번호와 같은 비밀번호로 변경할 수 없습니다."),
+    WITHDRAWAL_NOT_REQUESTED(HttpStatus.BAD_REQUEST, "탈퇴 신청 내역이 없습니다."),
+    ALREADY_REPORTED(HttpStatus.CONFLICT, "이미 신고한 대상입니다."),
+    CANNOT_REPORT_SELF(HttpStatus.BAD_REQUEST, "자기 자신을 신고할 수 없습니다."),
     CANNOT_BLOCK_SELF(HttpStatus.BAD_REQUEST, "자기 자신을 차단할 수 없습니다."),
     ALREADY_BLOCKED(HttpStatus.CONFLICT, "이미 차단한 회원입니다."),
 
@@ -39,6 +46,8 @@ public enum ErrorCode {
     UNREGISTERED_PHONE(HttpStatus.NOT_FOUND, "가입된 계정이 없습니다."),
     SMS_OTP_NOT_REQUESTED(HttpStatus.BAD_REQUEST, "인증번호 발송 내역이 없습니다."),
     SMS_OTP_EXPIRED(HttpStatus.BAD_REQUEST, "인증번호가 만료되었습니다."),
+    SMS_OTP_NOT_VERIFIED(HttpStatus.BAD_REQUEST, "휴대폰 인증이 완료되지 않았습니다."),
+    SMS_OTP_EXCEED_FAIL(HttpStatus.BAD_REQUEST, "인증번호 오류 횟수를 초과했습니다. 인증번호를 다시 요청해주세요."),
     SMS_OTP_CODE_MISMATCH(HttpStatus.BAD_REQUEST, "인증번호가 올바르지 않습니다."),
 
     // ── 게시물 ────────────────────────────────────────────────────
