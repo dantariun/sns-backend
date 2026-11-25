@@ -30,3 +30,6 @@ Thumbs.db
 # 로컬 전용
 /report/
 docs/sql/
+
+# 로컬 업로드 파일
+uploads/

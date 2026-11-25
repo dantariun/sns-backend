@@ -49,6 +49,11 @@ public class PostComment extends BaseTimeEntity {
 
     public boolean isDeleted() { return this.deletedAt != null; }
 
+    public boolean isOwnedBy(Long memberId) { return this.memberId.equals(memberId); }
+    public boolean isReply() { return this.parentId != null; }
+
+    public void updateContent(String content) { this.content = content; }
+
     public void blind() { this.blinded = true; }
     public void delete() { this.deletedAt = LocalDateTime.now(); }
 }

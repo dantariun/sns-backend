@@ -90,7 +90,7 @@ showme-backend/
 | 4 | api-admin 피드·신고·공지·FAQ | ✅ 완료 |
 | 5 | api-admin 대시보드 통계 | ✅ 완료 |
 | 6 | api-user 인증 & 회원 & 팔로우 | ✅ 완료 |
-| 7 | api-user 게시물 & 댓글 & 검색 (S3 업로드) | ⬜ 예정 |
+| 7 | api-user 게시물 & 댓글 & 검색 (S3 업로드) | ✅ 완료 |
 | 8 | api-user 알림(FCM) & 채팅(WebSocket) & 고객센터 | ⬜ 예정 |
 | 9 | 테스트 & CI/CD & 마무리 | ⬜ 예정 |
 

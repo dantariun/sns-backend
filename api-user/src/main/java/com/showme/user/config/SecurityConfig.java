@@ -58,6 +58,7 @@ public class SecurityConfig {
                     "/v3/api-docs/**"
                 ).permitAll()
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
                 .anyRequest().hasRole("USER"))
             .addFilterBefore(new UserJwtAuthenticationFilter(jwtProvider),
                 UsernamePasswordAuthenticationFilter.class);

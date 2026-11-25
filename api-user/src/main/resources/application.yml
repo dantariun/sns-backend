@@ -39,6 +39,15 @@ sms:
   code-ttl-seconds: 180             # 인증번호 유효 시간
   verified-ttl-seconds: 600         # 인증 완료 후 가입까지 허용 시간
 
+storage:
+  type: ${STORAGE_TYPE:local}       # local | s3
+  local:
+    dir: ${STORAGE_LOCAL_DIR:./uploads}
+    base-url: /uploads
+  s3:
+    bucket: ${S3_BUCKET:}
+    base-url: ${S3_BASE_URL:}       # CloudFront 또는 https://<bucket>.s3.<region>.amazonaws.com
+
 springdoc:
   swagger-ui:
     path: /swagger-ui.html

@@ -189,44 +189,58 @@
 
 ---
 
-## Phase 7 — api-user 게시물 & 댓글 & 검색
+## Phase 7 — api-user 게시물 & 댓글 & 검색 ✅
 
-**목표**: SNS 핵심 콘텐츠 API + 파일 업로드 완성
+**목표**: SNS 핵심 콘텐츠 API + 파일 업로드 완성  
+**완료일**: 2026-11-25
 
-### 7-1. 파일 업로드 (AWS S3)
-- [ ] `POST /files/image` — 이미지 업로드
-- [ ] `POST /files/video` — 비디오 업로드
-- [ ] `POST /files/audio` — 오디오 업로드
+### 7-1. 파일 업로드
+- [x] 저장소 추상화 `FileStorage` — S3 / 로컬 디스크를 `storage.type` 설정으로 전환
+- [x] `POST /files/image` — 이미지 (jpg·png·gif·webp, 10MB, 파일 시그니처 검사)
+- [x] `POST /files/video` — 비디오 (mp4·mov, 100MB)
+- [x] `POST /files/audio` — 오디오 (mp3·m4a·aac·wav, 20MB)
+- [x] 저장 경로는 UUID — 원본 파일명 미사용
 
 ### 7-2. 게시물
-- [ ] Post / PostLike / PostBookmark 엔티티
-- [ ] `POST /posts` — 작성
-- [ ] `GET /posts/{id}` — 상세
-- [ ] `PUT /posts/{id}` — 수정
-- [ ] `DELETE /posts/{id}` — 삭제
-- [ ] `GET /posts/feed/following` — 팔로잉 피드
-- [ ] `GET /posts/feed/recommend` — 추천 피드
-- [ ] `POST /posts/{id}/like` / `DELETE` — 좋아요
-- [ ] `POST /posts/{id}/bookmark` / `DELETE` — 북마크
-- [ ] `POST /posts/{id}/report` — 신고
-- [ ] `POST /posts/{id}/not-interested` — 관심없음
+- [x] Post 수정 메서드 / PostBookmark(Phase 6 선행) / PostHidden 엔티티
+- [x] 노출 규칙 단일화 `PostAccessPolicy` — 삭제·남의 비공개·블라인드·차단 관계·탈퇴 작성자 글은 404
+- [x] `POST /posts` — 작성 (자체 업로드 미디어만 허용, 본문 #해시태그 자동 태그)
+- [x] `GET /posts/{id}` — 상세
+- [x] `PUT /posts/{id}` — 수정
+- [x] `DELETE /posts/{id}` — 삭제
+- [x] `GET /posts/feed/following` — 팔로잉 피드 (커서 페이지네이션)
+- [x] `GET /posts/feed/recommend` — 추천 피드 (최근 7일 반응순, 관심 없음·차단·팔로잉 제외)
+- [x] `GET /users/{memberId}/posts` — 회원 게시물 목록 (프로필 그리드용으로 추가)
+- [x] `POST /posts/{id}/like` / `DELETE` — 좋아요
+- [x] `POST /posts/{id}/bookmark` / `DELETE` — 북마크
+- [x] `POST /posts/{id}/report` — 신고
+- [x] `POST /posts/{id}/not-interested` — 관심없음
 
 ### 7-3. 댓글
-- [ ] PostComment / CommentLike 엔티티
-- [ ] `POST /posts/{id}/comments` — 댓글 작성
-- [ ] `GET /posts/{id}/comments` — 댓글 목록
-- [ ] `GET /posts/comments/{id}/replies` — 답글 목록
-- [ ] `PUT /posts/comments/{id}` — 수정
-- [ ] `DELETE /posts/comments/{id}` — 삭제
-- [ ] `POST /posts/comments/{id}/like` / `DELETE` — 좋아요
-- [ ] `POST /posts/comments/{id}/report` — 신고
+- [x] CommentLike 엔티티
+- [x] `POST /posts/{id}/comments` — 댓글·답글 작성 (답글의 답글 불가)
+- [x] `GET /posts/{id}/comments` — 댓글 목록 (커서, 답글 수, 답글 남은 삭제 댓글은 자리 유지)
+- [x] `GET /posts/comments/{id}/replies` — 답글 목록
+- [x] `PUT /posts/comments/{id}` — 수정
+- [x] `DELETE /posts/comments/{id}` — 삭제 (댓글 작성자 또는 게시물 작성자)
+- [x] `POST /posts/comments/{id}/like` / `DELETE` — 좋아요
+- [x] `POST /posts/comments/{id}/report` — 신고
 
 ### 7-4. 검색
-- [ ] `GET /search` — 통합 검색
-- [ ] `GET /search/suggestions` — 자동완성
-- [ ] `GET /search/popular` — 인기 검색어
-- [ ] `GET /search/history` — 검색 이력
-- [ ] `DELETE /search/history/{id}` — 이력 삭제
+- [x] SearchLog 엔티티 (이력 삭제는 숨김 처리 — 인기 검색어 집계 보존)
+- [x] `GET /search` — 통합 검색 (회원·게시물·태그, `#태그` 정확 일치)
+- [x] `GET /search/suggestions` — 자동완성 (닉네임·태그 앞부분 일치)
+- [x] `GET /search/popular` — 인기 검색어 (최근 7일, 검색한 사람 수 기준)
+- [x] `GET /search/history` — 검색 이력 (검색어별 최근 1건)
+- [x] `DELETE /search/history/{id}` · `DELETE /search/history` — 이력 삭제
+
+- [x] Flyway `V5` 마이그레이션 (comment_like · post_hidden · search_log, 피드·검색 인덱스)
+
+**검증**: 로컬 저장소 모드로 api-user를 띄워 86개 시나리오 확인 — 업로드 검증(위장 파일·용량·형식), 외부·경로 조작 미디어 URL 거부, 노출 규칙, 커서 페이지, 댓글 트리, 검색·인기 검색어, 차단 관계. Phase 6 시나리오(63개)도 회귀 확인. 좋아요·북마크·댓글 좋아요·팔로우와 각 취소를 20건씩 동시에 보내 1건만 성공하고 카운트가 정확한지 확인
+
+**작업 중 발견·수정**
+- Hibernate 6이 ORDER BY 의 비교식을 받지 않아 회원 검색이 500 → CASE 식으로 변경
+- 좋아요 취소 등을 동시에 보내면 500 — 파생 `deleteBy` 가 조회 후 건별 삭제라 충돌 → 단일 DELETE 문으로 변경 (Phase 2·6의 팔로우·차단·토큰 삭제도 함께)
 
 ---
 

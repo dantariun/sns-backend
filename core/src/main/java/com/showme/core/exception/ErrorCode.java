@@ -57,6 +57,9 @@ public enum ErrorCode {
     NOT_LIKED(HttpStatus.BAD_REQUEST, "좋아요하지 않은 게시물입니다."),
     ALREADY_BOOKMARKED(HttpStatus.CONFLICT, "이미 북마크한 게시물입니다."),
     BOOKMARK_NOT_FOUND(HttpStatus.BAD_REQUEST, "북마크하지 않은 게시물입니다."),
+    INVALID_MEDIA_URL(HttpStatus.BAD_REQUEST, "업로드하지 않은 미디어 주소는 사용할 수 없습니다."),
+    ALREADY_HIDDEN(HttpStatus.CONFLICT, "이미 관심 없음 처리한 게시물입니다."),
+    CANNOT_REPORT_OWN_CONTENT(HttpStatus.BAD_REQUEST, "자신의 게시물·댓글은 신고할 수 없습니다."),
     COMMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "댓글을 찾을 수 없습니다."),
     COMMENT_ACCESS_DENIED(HttpStatus.FORBIDDEN, "댓글에 접근 권한이 없습니다."),
     COMMENT_REPLY_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "대댓글에는 답글을 달 수 없습니다."),
@@ -83,6 +86,7 @@ public enum ErrorCode {
     FILE_UPLOAD_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "파일 업로드에 실패했습니다."),
     INVALID_FILE_TYPE(HttpStatus.BAD_REQUEST, "지원하지 않는 파일 형식입니다."),
     FILE_SIZE_EXCEEDED(HttpStatus.BAD_REQUEST, "파일 크기를 초과했습니다."),
+    FILE_EMPTY(HttpStatus.BAD_REQUEST, "빈 파일은 업로드할 수 없습니다."),
 
     // ── 관리자 ────────────────────────────────────────────────────
     ADMIN_NOT_FOUND(HttpStatus.NOT_FOUND, "관리자를 찾을 수 없습니다."),

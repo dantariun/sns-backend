@@ -74,6 +74,17 @@ public class Post extends BaseTimeEntity {
         return mediaUrls.isEmpty() ? null : mediaUrls.get(0);
     }
 
+    public boolean isOwnedBy(Long memberId) { return this.memberId.equals(memberId); }
+
+    public void update(String content, PostVisibility visibility, List<String> mediaUrls, Set<String> tags) {
+        this.content = content;
+        if (visibility != null) this.visibility = visibility;
+        this.mediaUrls.clear();
+        this.mediaUrls.addAll(mediaUrls);
+        this.tags.clear();
+        this.tags.addAll(tags);
+    }
+
     public void blind() { this.blinded = true; }
     public void unblind() { this.blinded = false; }
     public void delete() { this.deletedAt = LocalDateTime.now(); }
