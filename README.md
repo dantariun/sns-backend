@@ -91,7 +91,7 @@ showme-backend/
 | 5 | api-admin 대시보드 통계 | ✅ 완료 |
 | 6 | api-user 인증 & 회원 & 팔로우 | ✅ 완료 |
 | 7 | api-user 게시물 & 댓글 & 검색 (S3 업로드) | ✅ 완료 |
-| 8 | api-user 알림(FCM) & 채팅(WebSocket) & 고객센터 | ⬜ 예정 |
+| 8 | api-user 알림(FCM) & 채팅(WebSocket) & 고객센터 | ✅ 완료 |
 | 9 | 테스트 & CI/CD & 마무리 | ⬜ 예정 |
 
 상세 항목은 [개발 로드맵](docs/roadmap.md) 참고.

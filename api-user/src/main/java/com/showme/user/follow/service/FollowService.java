@@ -16,6 +16,9 @@ import com.showme.core.repository.follow.FollowRepository;
 import com.showme.core.repository.member.MemberBlockRepository;
 import com.showme.user.follow.dto.FollowMemberResponse;
 import com.showme.user.member.service.UserMemberService;
+import com.showme.core.entity.notification.NotificationType;
+import com.showme.user.notification.event.NotificationEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageImpl;
@@ -40,6 +43,7 @@ public class FollowService {
     private final MemberBlockRepository blockRepository;
     private final UserMemberService memberService;
     private final JPAQueryFactory queryFactory;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public void follow(Long me, Long targetId) {
@@ -58,6 +62,7 @@ public class FollowService {
             // 동시에 두 번 누른 경우 유니크 제약이 막아준다
             throw new BusinessException(ErrorCode.ALREADY_FOLLOWING);
         }
+        eventPublisher.publishEvent(new NotificationEvent(targetId, me, NotificationType.FOLLOW, me, null));
     }
 
     @Transactional

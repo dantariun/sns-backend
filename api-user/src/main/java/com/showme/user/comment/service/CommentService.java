@@ -21,6 +21,9 @@ import com.showme.user.comment.dto.CommentResponse;
 import com.showme.user.comment.repository.CommentQueryRepository;
 import com.showme.user.common.AuthorResponse;
 import com.showme.user.post.service.PostAccessPolicy;
+import com.showme.core.entity.notification.NotificationType;
+import com.showme.user.notification.event.NotificationEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -45,12 +48,14 @@ public class CommentService {
     private final ReportRepository reportRepository;
     private final CommentQueryRepository queryRepository;
     private final PostAccessPolicy postAccessPolicy;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public Long create(Long me, Long postId, CommentRequest request) {
-        postAccessPolicy.getViewable(me, postId);
+        Post post = postAccessPolicy.getViewable(me, postId);
+        PostComment parent = null;
         if (request.parentId() != null) {
-            PostComment parent = commentRepository.findById(request.parentId())
+            parent = commentRepository.findById(request.parentId())
                     .filter(c -> c.getPostId().equals(postId) && !c.isDeleted())
                     .orElseThrow(() -> new BusinessException(ErrorCode.COMMENT_NOT_FOUND));
             if (parent.isReply()) throw new BusinessException(ErrorCode.COMMENT_REPLY_NOT_ALLOWED);
@@ -62,6 +67,14 @@ public class CommentService {
                 .content(request.content())
                 .build()).getId();
         postRepository.addCommentCount(postId, 1);
+
+        // 답글이면 원 댓글 작성자에게 답글 알림, 게시물 작성자가 그와 다르면 댓글 알림도 보낸다
+        if (parent != null) {
+            eventPublisher.publishEvent(new NotificationEvent(parent.getMemberId(), me, NotificationType.REPLY, id, postId));
+        }
+        if (parent == null || !parent.getMemberId().equals(post.getMemberId())) {
+            eventPublisher.publishEvent(new NotificationEvent(post.getMemberId(), me, NotificationType.COMMENT, id, postId));
+        }
         return id;
     }
 
@@ -108,6 +121,8 @@ public class CommentService {
             throw new BusinessException(ErrorCode.COMMENT_ALREADY_LIKED);
         }
         commentRepository.addLikeCount(commentId, 1);
+        eventPublisher.publishEvent(new NotificationEvent(
+                comment.getMemberId(), me, NotificationType.COMMENT_LIKE, commentId, comment.getPostId()));
     }
 
     @Transactional

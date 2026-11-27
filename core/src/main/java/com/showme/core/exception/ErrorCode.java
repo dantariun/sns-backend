@@ -74,6 +74,7 @@ public enum ErrorCode {
     CHAT_ROOM_NOT_FOUND(HttpStatus.NOT_FOUND, "채팅방을 찾을 수 없습니다."),
     CHAT_ROOM_ACCESS_DENIED(HttpStatus.FORBIDDEN, "채팅방에 접근 권한이 없습니다."),
     CHAT_CANNOT_SELF(HttpStatus.BAD_REQUEST, "자기 자신과 채팅할 수 없습니다."),
+    CHAT_BLOCKED(HttpStatus.FORBIDDEN, "차단 관계인 회원과는 대화할 수 없습니다."),
     CHAT_UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "채팅 인증에 실패했습니다."),
 
     // ── 검색 ──────────────────────────────────────────────────────
@@ -104,6 +105,7 @@ public enum ErrorCode {
     NOTICE_NOT_FOUND(HttpStatus.NOT_FOUND, "공지사항을 찾을 수 없습니다."),
     FAQ_NOT_FOUND(HttpStatus.NOT_FOUND, "FAQ를 찾을 수 없습니다."),
     INQUIRY_NOT_FOUND(HttpStatus.NOT_FOUND, "문의를 찾을 수 없습니다."),
+    INQUIRY_ALREADY_ANSWERED(HttpStatus.BAD_REQUEST, "이미 답변한 문의입니다."),
     INQUIRY_ACCESS_DENIED(HttpStatus.FORBIDDEN, "문의에 접근 권한이 없습니다.");
 
     private final HttpStatus httpStatus;

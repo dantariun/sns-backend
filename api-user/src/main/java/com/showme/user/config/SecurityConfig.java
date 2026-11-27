@@ -53,6 +53,7 @@ public class SecurityConfig {
                     "/auth/login",
                     "/auth/refresh",
                     "/auth/check/**",
+                    "/ws-chat/**",
                     "/swagger-ui.html",
                     "/swagger-ui/**",
                     "/v3/api-docs/**"

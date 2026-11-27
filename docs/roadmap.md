@@ -244,38 +244,51 @@
 
 ---
 
-## Phase 8 — api-user 알림(FCM) & 채팅
+## Phase 8 — api-user 알림(FCM) & 채팅 & 고객센터 ✅
 
-**목표**: 실시간 알림 파이프라인 + WebSocket 채팅 완성
+**목표**: 실시간 알림 파이프라인 + WebSocket 채팅 완성  
+**완료일**: 2026-11-27
 
 ### 8-1. 알림 (FCM 연동)
-- [ ] NewsItem 엔티티 (알림 목록)
-- [ ] FcmService — Firebase Admin SDK 연동, 푸시 발송
-- [ ] NotificationWriter — 알림 INSERT + FCM 발송 묶음
-- [ ] 팔로우 알림 (FollowService 트리거)
-- [ ] 게시물·댓글 좋아요 알림 (자기 글 제외)
-- [ ] 댓글·답글 알림
-- [ ] `GET /notification` — 알림 목록
-- [ ] `GET /notification/unread-count` — 미읽음 수
-- [ ] `PATCH /notification/{id}/read` — 읽음 처리
-- [ ] `PUT /notification/settings` — 알림 수신 설정
+- [x] Notification · NotificationSetting 엔티티 (문구는 저장하지 않고 조회 시점 닉네임으로 생성)
+- [x] `PushSender` 추상화 — `firebase.enabled` 로 FCM / 로그 전환, 무효 토큰 응답 시 회원 토큰 삭제
+- [x] `NotificationWriter` (core) — 자기 자신·차단 관계·탈퇴 회원 제외, 좋아요·팔로우 반복 시 24시간 중복 방지, 커밋 후 비동기 푸시
+- [x] 도메인 이벤트 연결 — 팔로우·게시물 좋아요·댓글·답글·댓글 좋아요가 커밋된 뒤 별도 트랜잭션에서 알림 생성
+- [x] `GET /notifications` — 알림 목록 (커서)
+- [x] `GET /notifications/unread-count` — 미읽음 수
+- [x] `PATCH /notifications/{id}/read` · `PATCH /notifications/read-all` — 읽음 처리
+- [x] `GET` · `PUT /notifications/settings` — 푸시 수신 설정 (목록에는 설정과 무관하게 쌓임)
 
 ### 8-2. 채팅 (WebSocket)
-- [ ] ChatRoom / ChatMessage 엔티티
-- [ ] WebSocket + STOMP 설정
-- [ ] `POST /chat/rooms` — DM 채팅방 생성
-- [ ] `GET /chat/rooms` — 채팅방 목록
-- [ ] `GET /chat/rooms/{id}/messages` — 메시지 목록
-- [ ] `PATCH /chat/rooms/{id}/read` — 읽음 처리
-- [ ] `GET /chat/rooms/unread-count` — 미읽음 수
-- [ ] WebSocket 실시간 메시지 송수신 (`/pub/chat/{roomId}`)
+- [x] ChatRoom / ChatParticipant / ChatMessage 엔티티 (1:1, 참여자별 읽음 위치)
+- [x] WebSocket + STOMP 설정 — CONNECT 시 JWT 인증, SUBSCRIBE 시 참여자 확인
+- [x] `POST /chat/rooms` — DM 채팅방 열기 (있으면 기존 방, 동시 생성 대비)
+- [x] `GET /chat/rooms` — 채팅방 목록 (최근 대화순, 방별 미읽음)
+- [x] `GET /chat/rooms/{id}/messages` — 메시지 목록 (커서)
+- [x] `POST /chat/rooms/{id}/messages` — REST 전송 (WebSocket 미사용 환경용)
+- [x] `PATCH /chat/rooms/{id}/read` — 읽음 처리 (상대에게 READ 이벤트 방송)
+- [x] `GET /chat/rooms/unread-count` — 전체 미읽음 수
+- [x] 실시간 송수신 — SEND `/pub/chat/{roomId}` → `/topic/chat/rooms/{roomId}` 방송(커밋 후), 오류는 `/user/queue/errors`
+- [x] 차단 관계면 채팅 불가, 상대에게 채팅 푸시
 
 ### 8-3. 고객센터 (api-user)
-- [ ] `GET /notices` — 공지사항 목록
-- [ ] `GET /notices/{id}` — 공지사항 상세
-- [ ] `GET /faqs` — FAQ 목록
-- [ ] `POST /inquiries` — 1:1 문의 작성
-- [ ] `GET /inquiries/me` — 내 문의 목록
+- [x] `GET /notices` — 공지사항 목록 (읽음 여부 포함)
+- [x] `GET /notices/{id}` — 공지사항 상세 (열람 시 읽음 처리)
+- [x] `GET /notices/unread-count` — 미읽음 공지 수
+- [x] `GET /faqs` — FAQ 목록 (카테고리·키워드)
+- [x] `POST /inquiries` — 1:1 문의 작성
+- [x] `GET /inquiries/me` · `GET /inquiries/{id}` — 내 문의 목록·상세
+- [x] api-admin `GET /admin/inquiries` · `PUT /admin/inquiries/{id}/answer` — 문의 답변 (첫 답변 시 사용자 알림, 추가)
+
+- [x] Flyway `V6` 마이그레이션 (notification · notification_setting · chat_room · chat_participant · chat_message · notice_read · inquiry)
+
+**검증**: api-user·api-admin을 함께 띄워 확인
+- REST 43개 — 알림 생성 규칙(자기 자신·차단·중복 방지·답글/댓글 분기), 닉네임 변경 반영, 읽음 처리, 푸시 설정, 공지 읽음, 문의 작성·답변·알림
+- WebSocket 22개(Node 내장 WebSocket으로 STOMP 프레임 직접 송수신) — 토큰 없는/잘못된 CONNECT 거부, 비참여자 구독 거부, 실시간 수신, REST 전송의 실시간 방송, 오류 큐 격리, READ 이벤트, 차단 시 전송 거부
+- Phase 6·7 시나리오 회귀 (63개·86개)
+
+**작업 중 발견·수정**
+- 알림 설정 필드 누락 시 어떤 필드인지 알 수 없던 검증 메시지 → 필드명 포함
 
 ---
 

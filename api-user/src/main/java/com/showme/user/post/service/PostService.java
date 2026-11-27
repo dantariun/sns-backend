@@ -21,6 +21,9 @@ import com.showme.user.member.service.UserMemberService;
 import com.showme.user.post.dto.PostRequest;
 import com.showme.user.post.dto.PostResponse;
 import com.showme.user.post.repository.PostQueryRepository;
+import com.showme.core.entity.notification.NotificationType;
+import com.showme.user.notification.event.NotificationEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageImpl;
@@ -53,6 +56,7 @@ public class PostService {
     private final PostAssembler assembler;
     private final FileStorage fileStorage;
     private final UserMemberService memberService;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public Long create(Long me, PostRequest request) {
@@ -102,7 +106,7 @@ public class PostService {
 
     @Transactional
     public void like(Long me, Long postId) {
-        accessPolicy.getViewable(me, postId);
+        Post post = accessPolicy.getViewable(me, postId);
         if (likeRepository.existsByPostIdAndMemberId(postId, me)) throw new BusinessException(ErrorCode.ALREADY_LIKED);
         try {
             likeRepository.saveAndFlush(PostLike.builder().postId(postId).memberId(me).build());
@@ -110,6 +114,7 @@ public class PostService {
             throw new BusinessException(ErrorCode.ALREADY_LIKED);
         }
         postRepository.addLikeCount(postId, 1);
+        eventPublisher.publishEvent(new NotificationEvent(post.getMemberId(), me, NotificationType.POST_LIKE, postId, postId));
     }
 
     @Transactional
