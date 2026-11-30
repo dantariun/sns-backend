@@ -292,24 +292,38 @@
 
 ---
 
-## Phase 9 — 테스트 & CI/CD & 마무리
+## Phase 9 — 테스트 & CI/CD & 마무리 ✅
 
-**목표**: 품질 검증 + 자동 배포 + 포트폴리오 완성
+**목표**: 품질 검증 + 자동 배포 + 포트폴리오 완성  
+**완료일**: 2026-11-30
 
 ### 9-1. 테스트
-- [ ] JUnit 5 + Mockito 단위 테스트 (핵심 서비스 60% 이상)
-- [ ] `@DataJpaTest` 레포지토리 테스트 (H2)
-- [ ] `@WebMvcTest` API 계층 테스트
+- [x] JUnit 5 + Mockito 단위 테스트 — 도메인 규칙, 노출 정책, 알림 생성 규칙, 인증·SMS, 업로드 검증, 신고 처리, 상태 전이, 통계
+- [x] 통합 테스트 — **H2 대신 Testcontainers MySQL 8.4** (Flyway 마이그레이션 + `ddl-auto=validate` 포함)
+- [x] API 계층 테스트 — MockMvc로 HTTP → Security → 서비스 → QueryDSL → MySQL 전 구간
+- [x] 동시성 회귀 테스트 — 20 스레드 동시 좋아요·취소·팔로우·언팔로우
+- [x] 커버리지 — JaCoCo, 서비스 계층 라인 core 70.5% · api-user 88.9% · api-admin 81.9% (목표 60% 이상)
 
 ### 9-2. CI/CD
-- [ ] GitHub Actions PR 빌드 검증 (`./gradlew build`)
-- [ ] main 머지 시 EC2 자동 배포
-- [ ] GitHub Secrets로 환경변수 관리
+- [x] GitHub Actions CI — PR·main push 시 `./gradlew build`(전체 테스트), 커버리지 요약, 리포트 아티팩트
+- [x] CD — CI 성공 시 모듈별 Docker 이미지를 GHCR에 푸시 (`:latest`, `:sha`)
+- [x] 서버 배포 단계 — `DEPLOY_ENABLED` 변수와 SSH 시크릿으로 켜는 구조 (기본 비활성)
+- [x] 멀티 스테이지 Dockerfile (alpine JRE, 비 root 실행), 배포용 `deploy/docker-compose.prod.yml`
 
 ### 9-3. 마무리
-- [ ] README.md 완성 (기술 스택, Swagger 링크, 로컬 실행)
-- [ ] Swagger 주석 완성 (각 API 설명)
-- [ ] 아키텍처 다이어그램 추가
+- [x] README 완성 (아키텍처·설계 결정·API 개요·테스트·CI/CD·잡은 버그·한계)
+- [x] Swagger 주석 — REST 115개 전부 `@Operation` 확인
+- [x] 아키텍처·CI/CD 다이어그램 (Mermaid)
+
+**검증**: 전체 테스트 103개 통과. 회귀 테스트는 수정 전 코드로 되돌렸을 때 실패하는 것까지 확인(노출 정책의 차단 규칙, 동시 삭제). Docker 이미지를 로컬 MySQL에 붙여 기동·Swagger·인증 응답 확인. GitHub Actions에서 CI 실행 확인
+
+**로드맵과 달라진 점**
+- 테스트 DB를 H2에서 실제 MySQL(Testcontainers)로 — 마이그레이션이 MySQL 문법이고 잡은 버그 다수가 실제 DB에서만 재현됨
+- "main 머지 시 EC2 자동 배포" → 이미지 배포(GHCR)까지 자동, 서버 반영은 설정으로 켜는 구조. 기존 EC2는 운영 중인 실무 서비스라 포트폴리오를 자동 배포하지 않음
+
+**작업 중 발견·수정**
+- Docker Engine 29에서 Testcontainers가 Docker를 인식하지 못함 → 테스트 클래스패스에 `docker-java.properties`(API 1.44)
+- 테스트 클래스가 바뀌면 DB 접속 실패 → 클래스마다 컨테이너를 내리던 `@Container` 대신 JVM당 1회 기동하는 싱글턴 컨테이너
 
 ---
 
@@ -329,4 +343,5 @@
 | Storage | AWS S3 (Spring Cloud AWS) | 3.2.1 |
 | Realtime | Spring WebSocket + STOMP | — |
 | Container | Docker + Docker Compose | — |
-| CI/CD | GitHub Actions → EC2 | — |
+| Test | JUnit 5 · Mockito · Testcontainers(MySQL) · JaCoCo | — |
+| CI/CD | GitHub Actions → GHCR (Docker) | — |

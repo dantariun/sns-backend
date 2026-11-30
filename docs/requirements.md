@@ -136,7 +136,8 @@ sns-admin 프론트엔드의 각 메뉴에 대응하는 API.
 | Storage | AWS S3 (Spring Cloud AWS) | 3.2.1 |
 | Realtime | Spring WebSocket + STOMP | — |
 | Container | Docker + Docker Compose | — |
-| CI/CD | GitHub Actions | — |
+| Test | JUnit 5 · Mockito · Testcontainers(MySQL 8.4) · JaCoCo | — |
+| CI/CD | GitHub Actions → GHCR (Docker 이미지) | — |
 
 ---
 

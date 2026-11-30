@@ -16,6 +16,7 @@ allprojects {
 subprojects {
     apply plugin: 'java'
     apply plugin: 'io.spring.dependency-management'
+    apply plugin: 'jacoco'
 
     java {
         sourceCompatibility = JavaVersion.VERSION_21
@@ -44,5 +45,32 @@ subprojects {
 
     tasks.named('test') {
         useJUnitPlatform()
+        finalizedBy 'jacocoTestReport'
+        testLogging {
+            events 'failed'
+            exceptionFormat 'full'
+        }
+    }
+
+    jacoco {
+        toolVersion = '0.8.12'
+    }
+
+    // 커버리지는 로직이 있는 계층만 본다 — DTO·설정·Q클래스·엔티티 접근자 등은 제외
+    jacocoTestReport {
+        reports {
+            xml.required = true
+            html.required = true
+        }
+        afterEvaluate {
+            classDirectories.setFrom(files(classDirectories.files.collect {
+                fileTree(dir: it, exclude: [
+                        '**/Q*.class',
+                        '**/dto/**',
+                        '**/config/**',
+                        '**/*Application.class'
+                ])
+            }))
+        }
     }
 }

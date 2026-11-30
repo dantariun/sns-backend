@@ -1,0 +1,15 @@
+**/build
+.gradle
+.git
+.github
+.idea
+.vscode
+uploads
+docs
+*.md
+.env
+**/application-local.yml
+**/application-prod.yml
+**/application-rds.yml
+**/application-secret.yml
+firebase-service-account.json

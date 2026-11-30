@@ -12,11 +12,23 @@ dependencies {
     runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
 
     testImplementation 'org.springframework.security:spring-security-test'
-    testRuntimeOnly 'com.h2database:h2'
+    // 통합 테스트는 운영과 같은 MySQL 8.4 컨테이너에서 Flyway 마이그레이션까지 돌린다
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.testcontainers:junit-jupiter'
+    testImplementation 'org.testcontainers:mysql'
 
     // WebSocket + STOMP
     implementation 'org.springframework.boot:spring-boot-starter-websocket'
 
     // Swagger
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.6'
+}
+
+// 이미지에서 항상 같은 이름으로 복사하도록 실행 jar 이름을 고정하고, 쓰지 않는 plain jar 는 만들지 않는다
+bootJar {
+    archiveFileName = 'app.jar'
+}
+
+jar {
+    enabled = false
 }
